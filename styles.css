@@ -465,6 +465,17 @@ html.fullscreen-fallback-active .circuit-pane {
   font-size: 7px;
 }
 
+.camera-controls #resetCamera,
+.camera-controls #cameraPreset {
+  min-width: 52px;
+  font-size: 6px;
+}
+
+.camera-controls #cameraPreset[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .camera-controls #fullscreenToggle {
   min-width: 52px;
   font-size: 6px;
@@ -1347,6 +1358,13 @@ input:focus-visible {
     min-width: 43px;
   }
 
+  .camera-controls #resetCamera,
+  .camera-controls #cameraPreset {
+    min-width: 43px;
+    padding: 0 3px;
+    font-size: 5.5px;
+  }
+
   .camera-controls #fullscreenToggle {
     min-width: 46px;
     padding: 0 3px;
@@ -1478,8 +1496,17 @@ input:focus-visible {
   }
 
   .camera-controls button {
-    min-width: 20px;
-    padding: 0 4px;
+    min-width: 18px;
+    padding: 0 3px;
+  }
+
+  .camera-controls #resetCamera,
+  .camera-controls #cameraPreset {
+    min-width: 40px;
+  }
+
+  .camera-controls #fullscreenToggle {
+    min-width: 43px;
   }
 
   .mesh-switch button {

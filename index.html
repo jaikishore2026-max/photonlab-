@@ -44,18 +44,19 @@
         <div class="schematic-frame" id="schematicFrame">
           <div class="schematic-top"><span>LAYERED CHIP VIEW · ILLUSTRATIVE</span><span id="topologyLabel">SINGLE MZI · 2 INPUT / 2 OUTPUT</span><span>LIVE FIELD</span></div>
           <div class="diagram-tools" role="group" aria-label="Chip visualization controls">
-            <span class="view-hint">DRAG TO ROTATE</span>
+            <span class="view-hint" id="viewHint">DRAG TO ORBIT · WASD / ARROWS NAVIGATE</span>
             <div class="camera-controls">
               <button id="rotateLeft" type="button" aria-label="Rotate view left" title="Rotate view left">↶</button>
               <button id="rotateRight" type="button" aria-label="Rotate view right" title="Rotate view right">↷</button>
               <button id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out">−</button>
               <button id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
-              <button id="resetCamera" type="button" aria-label="Reset camera view">RESET</button>
+              <button id="resetCamera" type="button" aria-label="Reset camera view" title="Smoothly return to overview">OVERVIEW</button>
+              <button id="cameraPreset" type="button" aria-label="Enter inside-chip walkthrough camera" aria-pressed="false" title="Inside-chip walkthrough · WASD/arrow keys move · drag to look">INSIDE</button>
               <button id="fullscreenToggle" type="button" aria-label="Enter fullscreen view" aria-pressed="false" aria-keyshortcuts="F" title="Enter fullscreen view (F)">FULLSCREEN</button>
               <button id="motionToggle" type="button" aria-pressed="true" aria-label="Pause field motion">PAUSE</button>
             </div>
           </div>
-          <canvas id="picCanvas" aria-label="Illustrative three-dimensional photonic chip showing the selected MZI topology, input amplitudes, output fields, couplers, phase shifters and germanium photodetectors"></canvas>
+          <canvas id="picCanvas" aria-label="Illustrative three-dimensional photonic chip showing the selected MZI topology, input amplitudes, output fields, couplers, split arms, phase shifters and germanium photodetectors. Drag to orbit; use WASD or arrow keys to navigate."></canvas>
           <div id="diagramFallback" class="diagram-fallback" hidden></div>
           <div id="componentHud" class="component-hud" aria-live="polite">HOVER A COMPONENT TO INSPECT ITS FIELD</div>
           <div class="schematic-foot">
