@@ -10,7 +10,9 @@ Requirements: Node.js 18+ (the server and tests use built-in modules only). From
 npm run dev
 ```
 
-Open `http://localhost:3000`. No install step or external service is required. To run the math tests, use `npm test`.
+Open `http://localhost:3000`. No install step or external service is required. To run the production-output smoke test, use `npm test`.
+
+For production, run `npm run build`. This copies only the browser assets into `dist/`; Vercel is configured to serve that static output, while `server.mjs` remains a local development server.
 
 ## Explore the controls
 
