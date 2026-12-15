@@ -1,11 +1,11 @@
 const $=id=>document.getElementById(id), PI=Math.PI, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const canvasPalettes={
  light:{bg:'#eee7dc',grid:'#ded3c1',guide:'#9b8c76',laser:'#a76a25',detector:'#167f91',housing:'#e1d5c2',housingBorder:'#a99983',well:'#f6f0e5',ink:'#3d352c',muted:'#756b5e',coupler:'#ebe2d3',couplerBorder:'#aa9b85',component:'#665b4e',heater:'#a85340',heaterFill:'#f1e1d5',heaterInk:'#765c50',marker:'#fff0cc',substrate:'#d9cdb9',substrateSide:'#b9aa92',chip:'#f0e8da',chipEdge:'#c9bba4',silicon:'#71818a',siliconLight:'#d7d0c3',metal:'#8c928e'},
- dark:{bg:'#07101f',grid:'#14263c',guide:'#4b6980',laser:'#e2b974',detector:'#70d3f0',housing:'#14243a',housingBorder:'#4b6980',well:'#0b172a',ink:'#d9eaff',muted:'#9bb2ca',coupler:'#172a42',couplerBorder:'#587a98',component:'#aac3da',heater:'#f09a87',heaterFill:'#382b32',heaterInk:'#e6b2a7',marker:'#f4d8a4',substrate:'#13243a',substrateSide:'#0b172a',chip:'#102038',chipEdge:'#31516f',silicon:'#718ba3',siliconLight:'#405d79',metal:'#52708c'}
+ dark:{bg:'#15120f',grid:'#2a231c',guide:'#75624e',laser:'#e5a95c',detector:'#e5a95c',housing:'#30251b',housingBorder:'#76573a',well:'#211b16',ink:'#f3ede4',muted:'#b5aa99',coupler:'#33271d',couplerBorder:'#805b38',component:'#c4b39b',heater:'#d97742',heaterFill:'#3d261c',heaterInk:'#e6b69a',marker:'#f2c276',substrate:'#211b16',substrateSide:'#15120f',chip:'#191512',chipEdge:'#59412c',silicon:'#8f806b',siliconLight:'#5b4b3b',metal:'#a8794d'}
 };
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 let mesh=2,mode='ideal',theta=PI/2,phi=0,inputs=[.72,.42,.28],target=[[1,0],[0,1]],raf=0,start=performance.now(),statusTimer;
-let cameraYaw=-.25,cameraPitch=.62,cameraZoom=1,motionEnabled=!reducedMotion.matches,pointerDrag=null,pulseStart=performance.now();
+let cameraYaw=-.25,cameraPitch=.62,cameraZoom=1,motionEnabled=!reducedMotion.matches,pointerDrag=null,pulseStart=performance.now(),stageResizeObserver;
 const C=(re=0,im=0)=>({re,im}),add=(a,b)=>C(a.re+b.re,a.im+b.im),mul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re),conj=a=>C(a.re,-a.im),abs2=a=>a.re*a.re+a.im*a.im,expi=p=>C(Math.cos(p),Math.sin(p));
 function mzi(t,p){const s=Math.sin(t/2),c=Math.cos(t/2),e=expi(p);return [[mul(e,C(s)),C(c)],[mul(e,C(c)),C(-s)]]}
 function matrix3(t,p){const out=Array.from({length:3},(_,i)=>Array.from({length:3},(_,j)=>C(i===j?1:0)));const pairs=[[0,1],[1,2],[0,1]];pairs.forEach(([a,b],k)=>{const m=mzi(t+(k-1)*.12,p+(k-1)*.2),next=out.map(r=>r.slice());for(let i=0;i<3;i++){next[i][a]=add(mul(out[i][a],m[0][0]),mul(out[i][b],m[1][0]));next[i][b]=add(mul(out[i][a],m[0][1]),mul(out[i][b],m[1][1]))}for(let i=0;i<3;i++)out[i]=next[i]});return out}
@@ -248,6 +248,48 @@ function setMotion(enabled){
  else if(raf){cancelAnimationFrame(raf);raf=0}
  drawPic(performance.now());
 }
+function syncFullscreenControl(){
+ const stage=$('schematicFrame'),button=$('fullscreenToggle'),fallback=stage.classList.contains('fullscreen-fallback'),active=fallback||document.fullscreenElement===stage;
+ button.textContent=active?'EXIT FULL':'FULLSCREEN';
+ button.setAttribute('aria-pressed',String(active));
+ button.setAttribute('aria-label',active?'Exit fullscreen view':'Enter fullscreen view');
+ button.title=fallback?'Viewport-fill fallback active · press Escape or F to exit':active?'Exit fullscreen view (Escape or F)':'Enter fullscreen view (F)';
+ document.documentElement.classList.toggle('fullscreen-fallback-active',fallback);
+}
+function exitFullscreenFallback(){
+ $('schematicFrame').classList.remove('fullscreen-fallback');
+ syncFullscreenControl();
+ drawPic(performance.now());
+}
+function enterFullscreenFallback(){
+ $('schematicFrame').classList.add('fullscreen-fallback');
+ syncFullscreenControl();
+ drawPic(performance.now());
+}
+async function toggleFullscreenView(){
+ const stage=$('schematicFrame');
+ if(stage.classList.contains('fullscreen-fallback')){
+  exitFullscreenFallback();
+  return;
+ }
+ if(document.fullscreenElement===stage){
+  try{await document.exitFullscreen()}
+  catch{$('fullscreenToggle').title='Fullscreen exit was blocked · press Escape to leave the view'}
+  return;
+ }
+ if(typeof stage.requestFullscreen==='function'){
+  try{
+   await stage.requestFullscreen();
+   syncFullscreenControl();
+   drawPic(performance.now());
+   return;
+  }catch{
+   enterFullscreenFallback();
+   return;
+  }
+ }
+ enterFullscreenFallback();
+}
 function setTheme(theme){const dark=theme==='dark';document.documentElement.dataset.theme=dark?'dark':'light';$('themeLabel').textContent=dark?'DARK':'LIGHT';$('themeToggle').setAttribute('aria-label',`Switch to ${dark?'light':'dark'} theme`);$('themeToggle').setAttribute('aria-pressed',String(dark));localStorage.setItem('photonlab-theme',dark?'dark':'light')}
 function reset(){
  mesh=2;mode='ideal';theta=PI/2;phi=0;inputs=[.72,.42,.28];
@@ -273,6 +315,8 @@ function bind(){
  $('decompose').addEventListener('click',directTargetDecompose);
  $('resetLab').addEventListener('click',reset);
  $('themeToggle').addEventListener('click',()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');renderValues()});
+ $('fullscreenToggle').addEventListener('click',toggleFullscreenView);
+ document.addEventListener('fullscreenchange',()=>{syncFullscreenControl();drawPic(performance.now())});
  $('motionToggle').addEventListener('click',()=>setMotion(!motionEnabled));
  $('rotateLeft').addEventListener('click',()=>{cameraYaw-=.14;drawPic(performance.now())});
  $('rotateRight').addEventListener('click',()=>{cameraYaw+=.14;drawPic(performance.now())});
@@ -301,7 +345,16 @@ function bind(){
  $('closeModelDialog').addEventListener('click',()=>$('modelDialog').close());
  $('dialogDone').addEventListener('click',()=>$('modelDialog').close());
  $('modelDialog').addEventListener('click',event=>{if(event.target===event.currentTarget) event.currentTarget.close()});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('modelDialog').open) $('modelDialog').close()});
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){
+   if($('modelDialog').open){$('modelDialog').close();return}
+   if($('schematicFrame').classList.contains('fullscreen-fallback')){exitFullscreenFallback();return}
+   if(document.fullscreenElement===$('schematicFrame')){event.preventDefault();toggleFullscreenView();return}
+  }
+  const target=event.target;
+  if(event.isComposing||event.repeat||event.ctrlKey||event.metaKey||event.altKey||!(target instanceof Element)||target.matches('input, textarea, select')||target.isContentEditable)return;
+  if(event.key.toLowerCase()==='f'){event.preventDefault();toggleFullscreenView()}
+ });
  const canvas=$('picCanvas');
  canvas.addEventListener('pointerdown',event=>{
   if(event.pointerType==='mouse'&&event.button!==0)return;
@@ -342,6 +395,11 @@ function init(){
  setMatrixFromHardware();
  clearStatus('Target ready · press DECOMPOSE → Φ to verify.');
  renderValues();
+ syncFullscreenControl();
+ if(typeof ResizeObserver==='function'){
+  stageResizeObserver=new ResizeObserver(()=>drawPic(performance.now()));
+  stageResizeObserver.observe($('schematicFrame'));
+ }
  if(motionEnabled&&!raf)raf=requestAnimationFrame(onFrame);
  window.addEventListener('resize',()=>renderValues());
 }
