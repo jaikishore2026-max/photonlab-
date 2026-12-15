@@ -42,11 +42,30 @@
           </div>
         </div>
         <div class="schematic-frame">
-          <div class="schematic-top"><span>SOI WAVEGUIDE LAYOUT</span><span id="topologyLabel">SINGLE MZI · 2 INPUT / 2 OUTPUT</span><span>LIVE FIELD</span></div>
-          <canvas id="picCanvas" aria-label="Photonic integrated circuit schematic with input waveguides, directional couplers, thermo-optic phase shifters and germanium photodetectors"></canvas>
+          <div class="schematic-top"><span>LAYERED CHIP VIEW · ILLUSTRATIVE</span><span id="topologyLabel">SINGLE MZI · 2 INPUT / 2 OUTPUT</span><span>LIVE FIELD</span></div>
+          <div class="diagram-tools" role="group" aria-label="Chip visualization controls">
+            <span class="view-hint">DRAG TO ROTATE</span>
+            <div class="camera-controls">
+              <button id="rotateLeft" type="button" aria-label="Rotate view left" title="Rotate view left">↶</button>
+              <button id="rotateRight" type="button" aria-label="Rotate view right" title="Rotate view right">↷</button>
+              <button id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+              <button id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+              <button id="resetCamera" type="button" aria-label="Reset camera view">RESET</button>
+              <button id="motionToggle" type="button" aria-pressed="true" aria-label="Pause field motion">PAUSE</button>
+            </div>
+          </div>
+          <canvas id="picCanvas" aria-label="Illustrative three-dimensional photonic chip showing the selected MZI topology, input amplitudes, output fields, couplers, phase shifters and germanium photodetectors"></canvas>
+          <div id="diagramFallback" class="diagram-fallback" hidden></div>
           <div id="componentHud" class="component-hud" aria-live="polite">HOVER A COMPONENT TO INSPECT ITS FIELD</div>
-          <div class="schematic-foot"><span>Si waveguide · n<sub>eff</sub> 2.85</span><span>TiN phase heaters · Ge detectors</span><span id="lossReadout">LOSS MODEL · IDEAL</span></div>
+          <div class="schematic-foot">
+            <span><i class="legend-swatch waveguide"></i>Si waveguide</span>
+            <span><i class="legend-swatch coupler"></i>Directional coupler</span>
+            <span><i class="legend-swatch heater"></i>TiN heater</span>
+            <span><i class="legend-swatch detector"></i>Ge detector</span>
+            <span id="lossReadout">LOSS MODEL · IDEAL</span>
+          </div>
         </div>
+        <p class="diagram-note">Illustrative geometry · pulse brightness follows simulated amplitude, not a physical field solution.</p>
         <div class="circuit-strip">
           <div><span class="micro">MZI UNITARY</span><code>T(θ,φ) = [[e<sup>iφ</sup> sin(θ/2), cos(θ/2)], [e<sup>iφ</sup> cos(θ/2), −sin(θ/2)]]</code></div>
           <div class="strip-timing"><span class="micro">TIME OF FLIGHT</span><strong>~15 ps</strong></div>

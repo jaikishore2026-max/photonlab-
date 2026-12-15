@@ -326,14 +326,12 @@ input[type="range"] {
   flex: 1;
   flex-direction: column;
   overflow: hidden;
+  isolation: isolate;
   border: 1px solid var(--border-strong);
   border-radius: 9px;
   background: var(--panel-strong);
   box-shadow: var(--specular), var(--shadow-soft);
-  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transform-style: preserve-3d;
-  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-  will-change: transform;
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .schematic-frame:hover {
@@ -355,18 +353,113 @@ input[type="range"] {
 .schematic-foot {
   border-top: 1px solid var(--border);
   border-bottom: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  row-gap: 4px;
+}
+
+.schematic-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.schematic-foot #lossReadout {
+  margin-left: auto;
 }
 
 .schematic-foot sub {
   font-size: 6px;
 }
 
+.diagram-tools {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--quiet);
+  font: 7px var(--mono);
+  letter-spacing: 0.04em;
+}
+
+.camera-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.camera-controls button {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--well);
+  color: var(--muted);
+  font: 10px var(--mono);
+  line-height: 1;
+}
+
+.camera-controls button:hover,
+.camera-controls button:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.camera-controls #motionToggle {
+  min-width: 48px;
+  font-size: 7px;
+}
+
+.legend-swatch {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+}
+
+.legend-swatch.waveguide { background: var(--laser); }
+.legend-swatch.coupler { background: #81939d; }
+.legend-swatch.heater { background: var(--heater); }
+.legend-swatch.detector { background: var(--accent); }
+
+.diagram-note {
+  margin: 5px 0 0;
+  color: var(--quiet);
+  font: 7px/1.5 var(--mono);
+}
+
+.diagram-fallback {
+  display: grid;
+  min-height: 190px;
+  flex: 1;
+  align-content: center;
+  gap: 8px;
+  padding: 20px;
+  color: var(--muted);
+  font: 10px/1.7 var(--mono);
+}
+
+.diagram-fallback[hidden] {
+  display: none;
+}
+
 .schematic-frame canvas {
   display: block;
   width: 100%;
+  flex: 1;
   height: 100%;
   min-height: 0;
-  touch-action: none;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.schematic-frame canvas:active {
+  cursor: grabbing;
 }
 
 .component-hud {
@@ -1145,18 +1238,53 @@ input:focus-visible {
   }
 
   .schematic-frame {
-    height: 42vh;
-    min-height: 245px;
+    height: auto;
+    min-height: 335px;
     flex: none;
   }
 
   .schematic-top,
   .schematic-foot {
-    padding: 5px;
+    padding: 5px 6px;
     font-size: 6px;
   }
 
+  .schematic-foot {
+    column-gap: 8px;
+  }
+
+  .schematic-foot #lossReadout {
+    margin-left: 0;
+  }
+
+  .diagram-tools {
+    min-height: 29px;
+    padding: 3px 6px;
+  }
+
+  .camera-controls {
+    gap: 2px;
+  }
+
+  .camera-controls button {
+    min-width: 22px;
+    height: 21px;
+  }
+
+  .camera-controls #motionToggle {
+    min-width: 43px;
+  }
+
+  .schematic-frame canvas {
+    min-height: 190px;
+    flex: 1;
+  }
+
   .component-hud {
+    font-size: 6px;
+  }
+
+  .diagram-note {
     font-size: 6px;
   }
 
@@ -1261,6 +1389,19 @@ input:focus-visible {
 
   .schematic-top span:nth-child(2) {
     display: none;
+  }
+
+  .view-hint {
+    display: none;
+  }
+
+  .schematic-foot {
+    column-gap: 6px;
+  }
+
+  .camera-controls button {
+    min-width: 20px;
+    padding: 0 4px;
   }
 
   .mesh-switch button {
