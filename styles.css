@@ -528,7 +528,8 @@ html.fullscreen-fallback-active .circuit-pane {
   border-top: 1px solid var(--border);
   background: var(--panel);
   color: var(--muted);
-  font: 7px var(--mono);
+  font: 7px/1.45 var(--mono);
+  overflow-wrap: anywhere;
 }
 
 .circuit-strip {
@@ -1358,7 +1359,7 @@ input:focus-visible {
   }
 
   .component-hud {
-    font-size: 6px;
+    font-size: 7px;
   }
 
   .diagram-note {

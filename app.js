@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id), PI=Math.PI, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const canvasPalettes={
- light:{bg:'#eee7dc',grid:'#ded3c1',guide:'#9b8c76',laser:'#a76a25',detector:'#167f91',housing:'#e1d5c2',housingBorder:'#a99983',well:'#f6f0e5',ink:'#3d352c',muted:'#756b5e',coupler:'#ebe2d3',couplerBorder:'#aa9b85',component:'#665b4e',heater:'#a85340',heaterFill:'#f1e1d5',heaterInk:'#765c50',marker:'#fff0cc',substrate:'#d9cdb9',substrateSide:'#b9aa92',chip:'#f0e8da',chipEdge:'#c9bba4',silicon:'#71818a',siliconLight:'#d7d0c3',metal:'#8c928e'},
- dark:{bg:'#15120f',grid:'#2a231c',guide:'#75624e',laser:'#e5a95c',detector:'#e5a95c',housing:'#30251b',housingBorder:'#76573a',well:'#211b16',ink:'#f3ede4',muted:'#b5aa99',coupler:'#33271d',couplerBorder:'#805b38',component:'#c4b39b',heater:'#d97742',heaterFill:'#3d261c',heaterInk:'#e6b69a',marker:'#f2c276',substrate:'#211b16',substrateSide:'#15120f',chip:'#191512',chipEdge:'#59412c',silicon:'#8f806b',siliconLight:'#5b4b3b',metal:'#a8794d'}
+ light:{bg:'#eee7dc',grid:'#ded3c1',guide:'#9b8c76',laser:'#a76a25',detector:'#167f91',housing:'#e1d5c2',housingBorder:'#a99983',well:'#f6f0e5',ink:'#3d352c',muted:'#756b5e',coupler:'#ebe2d3',couplerBorder:'#aa9b85',component:'#665b4e',heater:'#a85340',heaterFill:'#f1e1d5',heaterInk:'#765c50',marker:'#fff0cc',substrate:'#d9cdb9',substrateSide:'#b9aa92',chip:'#f0e8da',chipEdge:'#c9bba4',cladding:'#e7dfd1',silicon:'#71818a',core:'#576a73',coreLight:'#e6f4f2',siliconLight:'#d7d0c3',metal:'#8c928e'},
+ dark:{bg:'#15120f',grid:'#2a231c',guide:'#75624e',laser:'#e5a95c',detector:'#e5a95c',housing:'#30251b',housingBorder:'#76573a',well:'#211b16',ink:'#f3ede4',muted:'#b5aa99',coupler:'#33271d',couplerBorder:'#805b38',component:'#c4b39b',heater:'#d97742',heaterFill:'#3d261c',heaterInk:'#e6b69a',marker:'#f2c276',substrate:'#211b16',substrateSide:'#15120f',chip:'#191512',chipEdge:'#59412c',cladding:'#262019',silicon:'#8f806b',core:'#c49b68',coreLight:'#f7d8a4',siliconLight:'#5b4b3b',metal:'#a8794d'}
 };
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 let mesh=2,mode='ideal',theta=PI/2,phi=0,inputs=[.72,.42,.28],target=[[1,0],[0,1]],raf=0,start=performance.now(),statusTimer;
@@ -84,7 +84,7 @@ function drawPic(now,result=compute()){
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  const c=context,p=canvasPalettes[document.documentElement.dataset.theme==='dark'?'dark':'light'];
  c.setTransform(w/1000,0,0,h/650,0,0);c.clearRect(0,0,1000,650);c.fillStyle=p.bg;c.fillRect(0,0,1000,650);
- const scale=.9*cameraZoom,textScale=Math.min(2.5,650/rect.height),cy=Math.cos(cameraYaw),sy=Math.sin(cameraYaw),cp=Math.cos(cameraPitch),sp=Math.sin(cameraPitch);
+ const scale=.9*cameraZoom,textScale=650/rect.height,cy=Math.cos(cameraYaw),sy=Math.sin(cameraYaw),cp=Math.cos(cameraPitch),sp=Math.sin(cameraPitch);
  const project=(x,y,z=0)=>[(x*cy-y*sy)*scale+500,(x*sy+y*cy)*cp*scale-z*sp*scale+325];
  const polygon=(points,fill,stroke=null,lineWidth=1)=>{
   c.beginPath();points.forEach(([x,y,z],i)=>{const [sx,sy2]=project(x,y,z);i?c.lineTo(sx,sy2):c.moveTo(sx,sy2)});c.closePath();
@@ -95,7 +95,14 @@ function drawPic(now,result=compute()){
   c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke();c.restore();
  };
  const text=(value,x,y,z=42,color=p.muted,size=10,align='center')=>{
-  const [sx,sy2]=project(x,y,z);c.save();c.font=`${size*textScale}px "JetBrains Mono", ui-monospace, monospace`;c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(value,sx,sy2);c.restore();
+  const [sx,sy2]=project(x,y,z);c.save();c.font=`${Math.max(size,8.5)*textScale}px "JetBrains Mono", ui-monospace, monospace`;c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(value,sx,sy2);c.restore();
+ };
+ const tag=(value,x,y,z=58,color=p.ink,size=7)=>{
+  const [sx,sy2]=project(x,y,z),fontSize=Math.max(size,8.5);c.save();c.font=`${fontSize*textScale}px "JetBrains Mono", ui-monospace, monospace`;
+  const width=c.measureText(value).width+8,height=fontSize*textScale+4;
+  c.globalAlpha=.94;c.fillStyle=p.bg;c.fillRect(sx-width/2,sy2-height/2,width,height);
+  c.strokeStyle=p.chipEdge;c.lineWidth=.7;c.strokeRect(sx-width/2,sy2-height/2,width,height);
+  c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(value,sx,sy2);c.restore();
  };
  const block=(x,y,z,width,depth,height,top,side,border)=>{
   const corners=[[-width/2,-depth/2],[width/2,-depth/2],[width/2,depth/2],[-width/2,depth/2]];
@@ -106,62 +113,104 @@ function drawPic(now,result=compute()){
   line([[x-width*.34,y-depth*.46,z+height+1],[x+width*.34,y-depth*.46,z+height+1]],p.siliconLight,.7,.75);
  };
  const rows=mesh===2?[-105,105]:[-145,0,145],pairs=mesh===2?[[0,1]]:[[0,1],[1,2],[0,1]];
- const centers=mesh===2?[0]:[-205,0,205],cellWidth=mesh===2?190:130;
+ const centers=mesh===2?[0]:[-205,0,205],cellWidth=mesh===2?190:130,armGap=mesh===2?31:24,railZ=48,coreZ=51;
+ const cells=pairs.map(([a,b],k)=>{
+  const center=centers[k],x1=center-cellWidth/2+30,x2=center+cellWidth/2-30,mid=(rows[a]+rows[b])/2;
+  return {a,b,center,x1,x2,mid,armA:mid-armGap,armB:mid+armGap};
+ });
  c.save();c.shadowColor=document.documentElement.dataset.theme==='dark'?'rgba(0,0,0,.4)':'rgba(36,52,61,.19)';c.shadowBlur=20;c.shadowOffsetY=12;
- polygon([[-445,-245,0],[445,-245,0],[445,245,0],[-445,245,0]],p.substrateSide);
+ block(0,0,0,890,490,18,p.substrate,p.substrateSide,p.chipEdge);
  c.restore();
- polygon([[-445,-245,0],[445,-245,0],[445,245,0],[-445,245,0]],p.substrateSide,p.chipEdge,1);
- polygon([[-445,-245,18],[445,-245,18],[445,245,18],[-445,245,18]],p.chip,p.chipEdge,1);
- c.save();c.beginPath();[[-430,-230],[430,-230],[430,230],[-430,230]].forEach(([x,y],i)=>{const [sx,sy2]=project(x,y,19);i?c.lineTo(sx,sy2):c.moveTo(sx,sy2)});c.closePath();c.clip();
- for(let x=-400;x<=400;x+=80)line([[x,-225,19],[x,225,19]],p.grid,.7,.65);
- for(let y=-200;y<=200;y+=80)line([[-430,y,19],[430,y,19]],p.grid,.7,.65);
+ block(0,0,18,860,460,9,p.cladding,p.chipEdge,p.chipEdge);
+ c.save();c.beginPath();[[-420,-220],[420,-220],[420,220],[-420,220]].forEach(([x,y],i)=>{const [sx,sy2]=project(x,y,28);i?c.lineTo(sx,sy2):c.moveTo(sx,sy2)});c.closePath();c.clip();
+ for(let x=-400;x<=400;x+=80)line([[x,-215,28],[x,215,28]],p.grid,.7,.65);
+ for(let y=-200;y<=200;y+=80)line([[-415,y,28],[415,y,28]],p.grid,.7,.65);
  c.restore();
- polygon([[-422,-218,20],[422,-218,20],[422,218,20],[-422,218,20]],'rgba(255,255,255,.025)',p.chipEdge,.7);
+ polygon([[-420,-220,28],[420,-220,28],[420,220,28],[-420,220,28]],'rgba(255,255,255,.025)',p.chipEdge,.7);
  for(let i=0;i<rows.length;i++){
-  block(-380,rows[i],20,48,48,18,p.housing,p.substrateSide,p.housingBorder);
-  block(380,rows[i],20,56,48,20,p.well,p.substrateSide,p.detector);
- }
- for(let k=0;k<pairs.length;k++){
-  const [a,b]=pairs[k],center=centers[k],x1=center-cellWidth/2+30,x2=center+cellWidth/2-30,mid=(rows[a]+rows[b])/2,depth=Math.abs(rows[b]-rows[a])+34;
-  block(x1,mid,22,18,depth,18,p.coupler,p.substrateSide,p.couplerBorder);
-  block(x2,mid,22,18,depth,18,p.coupler,p.substrateSide,p.couplerBorder);
-  block(center,rows[a],22,50,19,8,p.heaterFill,p.substrateSide,p.heater);
-  block(center,rows[b],22,50,19,8,p.heaterFill,p.substrateSide,p.heater);
-  if(mode==='realistic'){
-   const [hx1,hy1]=project(center,rows[a],32),[hx2,hy2]=project(center,rows[b],32);
-   c.save();c.globalAlpha=.12;c.fillStyle=p.heater;c.beginPath();c.ellipse(hx1,hy1,25,11,0,0,2*PI);c.ellipse(hx2,hy2,25,11,0,0,2*PI);c.fill();c.restore();
+  block(-380,rows[i],29,48,48,22,p.housing,p.substrateSide,p.housingBorder);
+  block(380,rows[i],29,62,54,24,p.well,p.substrateSide,p.detector);
+  const [dx,dy]=project(380,rows[i],54);
+  c.save();c.strokeStyle=p.metal;c.lineWidth=1.2;
+  for(let finger=-2;finger<=2;finger++){
+   c.beginPath();c.moveTo(dx-13+finger*5,dy-9);c.lineTo(dx-13+finger*5,dy+9);c.stroke();
   }
+  c.restore();
+ }
+ for(const {a,b,center,x1,x2,mid,armA,armB} of cells){
+  block(x1,mid,30,24,Math.abs(rows[b]-rows[a])*.58,23,p.coupler,p.substrateSide,p.couplerBorder);
+  block(x2,mid,30,24,Math.abs(rows[b]-rows[a])*.58,23,p.coupler,p.substrateSide,p.couplerBorder);
+  [[armA,Math.abs(Math.sin(theta/2)),'θ'],[armB,Math.abs(Math.sin(phi/2)),'φ']].forEach(([y,power,label])=>{
+   block(center,y,30,48,18,9,p.heaterFill,p.substrateSide,p.heater);
+   line([[center-19,y,40],[center-19+38*power,y,40]],p.heater,4,.45+.55*power);
+   text(label,center,y-15,47,p.heaterInk,7);
+   if(mode==='realistic'){
+    const [hx,hy]=project(center,y,40);
+    c.save();c.globalAlpha=.08+.15*power;c.fillStyle=p.heater;c.beginPath();c.ellipse(hx,hy,24,9,0,0,2*PI);c.fill();c.restore();
+   }
+  });
+  block(x1,mid,54,16,24,5,p.metal,p.substrateSide,p.couplerBorder);
+  block(x2,mid,54,16,24,5,p.metal,p.substrateSide,p.couplerBorder);
  }
  const outFields=result.actual.map(row=>row.reduce((sum,value,j)=>add(sum,mul(value,C(result.x[j]))),C()));
- rows.forEach((y,i)=>{
-  const brightness=clamp(Math.max(result.x[i]||0,Math.abs(outFields[i]?.re||0)),.18,1);
-  line([[-356,y,43],[356,y,43]],p.silicon,10,.88);
-  line([[-356,y,44],[356,y,44]],p.guide,5,.9);
-  line([[-356,y,46],[356,y,46]],p.laser,1.5,brightness);
-  line([[-356,y,47],[356,y,47]],p.siliconLight,.7,.65);
-  const source=[project(-380,y,42)],detector=project(380,y,43);
-  text(`x${i+1}  ${result.x[i].toFixed(2)}`,-380,y-39,46,p.ink,9);
-  text(`y${i+1}  ${result.optical[i].toFixed(3)}`,380,y-43,48,p.ink,9);
-  text('Ge',380,y,49,p.detector,7);
-  const [sx,sy2]=source[0];c.fillStyle=p.laser;c.fillRect(sx-8,sy2-2,16,4);
-  c.fillStyle=p.detector;c.fillRect(detector[0]-10,detector[1]-3,20,6);
+ const outputPower=outFields.map(field=>clamp(abs2(field),0,1));
+ const waveguide=(points,alpha=1)=>{
+  line(points,p.silicon,14,alpha);
+  line(points,p.core,8,alpha);
+  line(points.map(([x,y])=>[x,y,coreZ]),p.coreLight,2,.82*alpha);
+ };
+ let cursor=-356;
+ cells.forEach(({a,b,x1,x2,armA,armB})=>{
+  const entry=x1-14,exit=x2+14;
+  rows.forEach((y,i)=>{
+   if(i!==a&&i!==b)waveguide([[cursor,y,railZ],[exit,y,railZ]]);
+   else waveguide([[cursor,y,railZ],[entry,y,railZ]]);
+  });
+  waveguide([[entry,rows[a],railZ],[x1+8,armA,railZ]]);
+  waveguide([[entry,rows[b],railZ],[x1+8,armB,railZ]]);
+  waveguide([[x1+8,armA,railZ],[x2-8,armA,railZ]]);
+  waveguide([[x1+8,armB,railZ],[x2-8,armB,railZ]]);
+  waveguide([[x2-8,armA,railZ],[exit,rows[a],railZ]]);
+  waveguide([[x2-8,armB,railZ],[exit,rows[b],railZ]]);
+  cursor=exit;
  });
- pairs.forEach(([a,b],k)=>{
-  const center=centers[k],x1=center-cellWidth/2+30,x2=center+cellWidth/2-30,mid=(rows[a]+rows[b])/2;
-  text(`DC ${k+1}A`,x1,mid,48,p.ink,8);
-  text(`DC ${k+1}B`,x2,mid,48,p.ink,8);
-  text(`MZI ${k+1}`,center,mid-38,49,p.muted,8);
-  text('θ',center,rows[a],48,p.heaterInk,8);
-  text('φ',center,rows[b],48,p.heaterInk,8);
+ rows.forEach((y,i)=>waveguide([[cursor,y,railZ],[356,y,railZ]],.98));
+ cells.forEach(({a,b,center,x1,x2,mid,armA,armB},k)=>{
+  const splitAlpha=.5+.5*clamp(Math.max(result.x[a],result.x[b]),0,1);
+  [[armA,splitAlpha],[armB,splitAlpha]].forEach(([y,alpha])=>line([[x1+8,y,coreZ+1],[x2-8,y,coreZ+1]],p.laser,2.2,alpha));
+  const [sx,sy2]=project(x1,mid,58),[rx,ry]=project(x2,mid,58);
+  c.save();c.fillStyle=p.marker;c.globalAlpha=.75;c.beginPath();c.arc(sx,sy2,3.8,0,2*PI);c.fill();
+  c.strokeStyle=p.marker;c.lineWidth=1.2;c.beginPath();c.arc(rx,ry,5,0,2*PI);c.stroke();c.restore();
+  tag('50:50',x1,mid-78,59,p.ink,7);
+  tag('OUT',x2,mid+78,59,p.ink,7);
+  tag(`MZI ${k+1}`,center,mid-125,59,p.muted,7);
  });
- const phase=motionEnabled?((now-pulseStart)/1800)%1:0;
  rows.forEach((y,i)=>{
-  if(motionEnabled){
-   const x=-356+phase*712,[sx,sy2]=project(x,y,50);
-   c.save();c.globalAlpha=.4+.6*clamp(result.x[i],0,1);c.fillStyle=p.marker;c.shadowColor=p.laser;c.shadowBlur=10;c.beginPath();c.arc(sx,sy2,4,0,2*PI);c.fill();c.restore();
+  const source=project(-380,y,53),detector=project(380,y,56),intensity=outputPower[i],glow=.04+.96*intensity;
+  line([[320,y,coreZ+3],[356,y,coreZ+3]],p.detector,4,glow);
+  text(`x${i+1}  ${result.x[i].toFixed(2)}`,-380,y-39,55,p.ink,9);
+  text(`y${i+1}  ${result.optical[i].toFixed(3)}`,380,y-45,57,p.ink,9);
+  text('Ge',380,y+39,56,p.detector,8);
+  c.save();c.globalAlpha=.08+.92*intensity;c.fillStyle=p.detector;c.shadowColor=p.detector;c.shadowBlur=12;
+  c.beginPath();c.arc(detector[0],detector[1],5+5*intensity,0,2*PI);c.fill();c.restore();
+  c.save();c.fillStyle=p.laser;c.shadowColor=p.laser;c.shadowBlur=5;c.fillRect(source[0]-8,source[1]-2,16,4);c.restore();
+ });
+ if(motionEnabled){
+  const phase=((now-pulseStart)/1800)%1,travelX=-356+phase*712,activeCell=cells.find(({x1,x2})=>travelX>=x1+8&&travelX<=x2-8);
+  const pulse=(x,y,amplitude)=>{
+   const [sx,sy2]=project(x,y,coreZ+7);
+   c.save();c.globalAlpha=.25+.75*clamp(amplitude,0,1);c.fillStyle=p.marker;c.shadowColor=p.laser;c.shadowBlur=13;
+   c.beginPath();c.arc(sx,sy2,5,0,2*PI);c.fill();c.restore();
+  };
+  if(activeCell){
+   const amplitude=Math.max(result.x[activeCell.a],result.x[activeCell.b])*.707;
+   pulse(travelX,activeCell.armA,amplitude);
+   pulse(travelX,activeCell.armB,amplitude);
+  }else{
+   rows.forEach((y,i)=>pulse(travelX,y,travelX>320?Math.sqrt(outputPower[i]):result.x[i]));
   }
- });
- text('CW INPUT',-380,rows[0]+42,44,p.muted,8);
+ }
+ text('CW INPUT',-380,rows[0]+42,54,p.muted,8);
  const caption=rect.width<500?(mesh===2?'MZI · 2 × 2':'RECK MESH · 3 MZI CELLS'):(mesh===2?'SINGLE PROGRAMMABLE MZI · 2 DIRECTIONAL COUPLERS':'RECK-STYLE MESH · 3 SHARED-CONTROL MZI CELLS');
  text(caption,0,-200,46,p.ink,rect.width<500?8:9);
  text(mode==='ideal'?'IDEAL MODEL':'REALISTIC SOI · ILLUSTRATIVE LOSS MODEL',0,200,40,p.muted,8);
