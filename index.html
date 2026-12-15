@@ -7,9 +7,6 @@
     <meta name="description" content="A real-time programmable silicon photonic tensor core: configure a Mach–Zehnder interferometer, decompose unitary weights, and compare digital and photonic outputs.">
     <title>PhotonLab — Photonic tensor core</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <script type="module" src="/app.js"></script>
   </head>
@@ -90,6 +87,23 @@
       </aside>
     </main>
     <a class="watermark" href="https://github.com/jaikishore2026-max" target="_blank" rel="noopener noreferrer" aria-label="Made by JK, GitHub profile">Made by <span>JK</span></a>
+    <dialog id="modelDialog" class="model-dialog" aria-labelledby="modelDialogTitle">
+      <div class="dialog-heading">
+        <div>
+          <span class="section-label">MATHEMATICAL MODEL / 04</span>
+          <h2 id="modelDialogTitle">Model information</h2>
+        </div>
+        <button id="closeModelDialog" type="button" aria-label="Close model information">×</button>
+      </div>
+      <p>Each single MZI applies a lossless 2×2 unitary transfer. The digital output is the ideal coherent-field matrix-vector product; the photonic output applies the selected physical loss model.</p>
+      <p>In <strong>3×3</strong> mode, the shared θ and φ controls drive a three-cell Reck-style illustrative mesh. Arbitrary 3×3 decomposition is not supported; independent phase-cell programming is required.</p>
+      <dl>
+        <dt>Ideal</dt><dd>No loss, imbalance, or crosstalk; photonic readout matches the digital ground truth.</dd>
+        <dt>Realistic SOI</dt><dd>Illustrative propagation loss, coupler imbalance, and thermal crosstalk.</dd>
+        <dt>Readout</dt><dd>Ge photocurrent is proportional to |E<sub>out</sub>|².</dd>
+      </dl>
+      <button id="dialogDone" class="dialog-done" type="button">Close model info</button>
+    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>
